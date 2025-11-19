@@ -1,0 +1,15 @@
+lightly-train
+torch>=2.0.0
+torchvision>=0.15.0
+opencv-python
+numpy
+tqdm
+matplotlib
+pillow
+
+# Optional: for MLflow logging
+# lightly-train[mlflow]
+
+# Optional: for TensorBoard (usually included with torch)
+# tensorboard
+

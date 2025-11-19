@@ -1,0 +1,19 @@
+name: seam_dino
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch>=2.0.0
+  - torchvision>=0.15.0
+  - numpy
+  - opencv
+  - matplotlib
+  - pillow
+  - tqdm
+  - pip:
+    - lightly-train
+    - tensorboard
+

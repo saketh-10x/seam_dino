@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Data
+data/
+datasets/
+*.pth
+*.pt
+*.ckpt
+*.pkl
+
+# Outputs
+outputs/
+runs/
+logs/
+checkpoints/
+results/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# DINOv3
+dinov3/
+SegDINO/
+
+# Weights
+*.pth
+*.pt
+weights/
+checkpoints/
+
+# AWS credentials
+.aws/
+*.pem
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
