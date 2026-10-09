@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same palette as the Lift & Fuel web app. -->
+    <color name="bg">#F5F4F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#16181B</color>
+    <color name="muted">#5E636B</color>
+    <color name="blue">#2949B8</color>
+    <color name="ic_launcher_background">#2949B8</color>
+</resources>

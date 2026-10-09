@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/title"
+            android:textColor="@color/ink"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/subtitle"
+            android:textColor="@color/muted"
+            android:textSize="15sp" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/section_status" />
+
+        <TextView
+            android:id="@+id/status"
+            style="@style/Card"
+            android:textIsSelectable="true" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/section_permissions" />
+
+        <TextView android:id="@+id/permissions" style="@style/Card" />
+
+        <Button android:id="@+id/grant" style="@style/Action" android:text="@string/grant" />
+
+        <Button android:id="@+id/exactAlarms" style="@style/Action" android:text="@string/exact_alarms" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/section_google" />
+
+        <Button android:id="@+id/importKey" style="@style/Action" android:text="@string/import_key" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/sheet_id"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/sheetId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textNoSuggestions"
+            android:singleLine="true"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+
+        <Button android:id="@+id/saveSheet" style="@style/Action" android:text="@string/save_sheet" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/section_actions" />
+
+        <Button android:id="@+id/syncNow" style="@style/Action" android:text="@string/sync_now" />
+
+        <Button android:id="@+id/testReminders" style="@style/Action" android:text="@string/test_reminders" />
+
+        <Button android:id="@+id/openWebApp" style="@style/Action" android:text="@string/open_web_app" />
+
+        <Button android:id="@+id/backfill" style="@style/Action" android:text="@string/backfill" />
+
+        <TextView style="@style/SectionHeader" android:text="@string/section_log" />
+
+        <TextView
+            android:id="@+id/log"
+            style="@style/Card"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
