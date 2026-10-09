@@ -98,7 +98,7 @@ The logic mirrors the web app: planned session by weekday from `Plan`, "done" me
 
 ## 7. Reliability
 
-* The SMS receiver parses immediately, stores the row in the outbox and schedules a sync. JobScheduler retries with backoff while offline.
+* The SMS receiver parses immediately, stores the row in the outbox and schedules a sync. JobScheduler waits for a network. Failed uploads retry on the app's own exact alarm (30 s, 1, 2, 5, 10, 20, 30 min, then hourly), because JobScheduler's backoff rides an inexact alarm that Android can hold for many minutes (found in emulator run 2).
 * A periodic sync runs every 6 h. It retries uploads, refreshes Settings and reconciles the last 3 days of the inbox (catches anything missed while the app was stopped).
 * A problem notification appears if uploads have failed for more than 6 h, the key is missing, the Sheet header is unexpected, or SMS permission is revoked.
 
