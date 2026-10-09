@@ -8,8 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.saketh.liftfuel.core.Reminder
+import com.saketh.liftfuel.core.Slot
 
 object Notifier {
+    private const val GROUP_REMINDER = "com.saketh.liftfuel.reminder"
+    private const val GROUP_PROBLEM = "com.saketh.liftfuel.problem"
+    private const val NOTIFICATION_PREVIEW = 20
 
     fun ensureChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -25,24 +29,53 @@ object Notifier {
         )
     }
 
-    /** Tapping a reminder opens the web app (Claude app or browser, whichever handles the link). */
-    fun reminder(ctx: Context, r: Reminder, url: String) {
-        ensureChannels(ctx)
+    private fun openWebApp(ctx: Context, url: String, requestCode: Int): PendingIntent {
         val open = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             .addCategory(Intent.CATEGORY_BROWSABLE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val pi = PendingIntent.getActivity(ctx, 200 + r.slot.ordinal, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return PendingIntent.getActivity(ctx, requestCode, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    /**
+     * Tapping a reminder opens the web app (Claude app or browser, whichever handles the link).
+     * Only the latest reminder stays: the evening check supersedes the morning plan, the summary both.
+     * The explicit group stops Android from bundling notifications, because tapping such a bundle opens
+     * the companion instead of the web app.
+     */
+    fun reminder(ctx: Context, r: Reminder, url: String) {
+        ensureChannels(ctx)
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        Slot.values().filter { it != r.slot }.forEach { nm.cancel(10 + it.ordinal) }
+        nm.cancel(NOTIFICATION_PREVIEW)
         val n = Notification.Builder(ctx, Config.CHANNEL_REMINDERS)
             .setSmallIcon(R.drawable.ic_stat_lf)
             .setContentTitle(r.title)
             .setContentText(r.body)
             .setStyle(Notification.BigTextStyle().bigText(r.body))
-            .setContentIntent(pi)
+            .setContentIntent(openWebApp(ctx, url, 200 + r.slot.ordinal))
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
+            .setGroup(GROUP_REMINDER)
             .setColor(0xFF2949B8.toInt())
             .build()
-        ctx.getSystemService(NotificationManager::class.java).notify(10 + r.slot.ordinal, n)
+        nm.notify(10 + r.slot.ordinal, n)
+    }
+
+    /** "Send test reminders": one notification with what each reminder would say right now. */
+    fun preview(ctx: Context, reminders: List<Reminder>, url: String) {
+        ensureChannels(ctx)
+        val text = reminders.joinToString("\n\n") { "${it.slot.label}: ${it.title}\n${it.body}" }
+        val n = Notification.Builder(ctx, Config.CHANNEL_REMINDERS)
+            .setSmallIcon(R.drawable.ic_stat_lf)
+            .setContentTitle("Test: what each reminder says now")
+            .setContentText(reminders.joinToString(" · ") { it.title })
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(openWebApp(ctx, url, 299))
+            .setAutoCancel(true)
+            .setGroup(GROUP_REMINDER)
+            .setColor(0xFF2949B8.toInt())
+            .build()
+        ctx.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_PREVIEW, n)
     }
 
     /** One quiet notification for setup or sync trouble; tapping opens the status screen. */
@@ -59,6 +92,7 @@ object Notifier {
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(pi)
             .setOnlyAlertOnce(true)
+            .setGroup(GROUP_PROBLEM)
             .build()
         ctx.getSystemService(NotificationManager::class.java).notify(Config.NOTIFICATION_PROBLEM, n)
     }

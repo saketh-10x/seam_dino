@@ -198,28 +198,45 @@ class Engine(context: Context) {
         if (!e.retryable || stuck) Notifier.problem(ctx, prefs.lastSyncMessage)
     }
 
-    /**
-     * Fires one reminder: upload first (so today's money is complete), read the Sheet, decide, notify.
-     * With [test] a silent reminder still shows, saying why it would have stayed quiet.
-     */
-    fun fireReminder(slot: Slot, test: Boolean = false): Reminder? {
-        // A slot speaks at most once a day, even if its alarm is delivered twice.
-        if (!test && prefs.firedOn(slot.name) == LocalDate.now(Schedule.zone(prefs.settings)).toString()) return null
+    /** Upload first (so today's money is complete), then read the Sheet; falls back to a recent cached read. */
+    private fun freshSnapshot(why: String): SheetSnapshot? {
         runCatching { upload() }
-        val snap = try {
+        return try {
             refreshSnapshot()
         } catch (e: Exception) {
-            Log.w(Config.TAG, "reminder ${slot.name}: Sheet unreachable, using cache (${e.message})")
+            Log.w(Config.TAG, "$why: Sheet unreachable, using cache (${e.message})")
             cachedSnapshot(6 * Config.HOUR)
         }
+    }
+
+    /** Fires one reminder: read the Sheet, decide, notify (or stay silent when there is nothing to say). */
+    fun fireReminder(slot: Slot): Reminder? {
+        // A slot speaks at most once a day, even if its alarm is delivered twice.
+        if (prefs.firedOn(slot.name) == LocalDate.now(Schedule.zone(prefs.settings)).toString()) return null
+        val snap = freshSnapshot("reminder ${slot.name}")
         val settings = prefs.settings
         val today = LocalDate.now(Schedule.zone(settings))
-        var r = if (snap != null) ReminderComposer.compose(slot, snap, today) else ReminderComposer.offline(slot)
-        if (r == null && test) r = Reminder(slot, "${slot.label}: nothing to say", "This one stays silent right now because everything is done.")
-        if (!test) prefs.setFiredOn(slot.name, today.toString())
+        val r = if (snap != null) ReminderComposer.compose(slot, snap, today) else ReminderComposer.offline(slot)
+        prefs.setFiredOn(slot.name, today.toString())
         if (r != null) Notifier.reminder(ctx, r, appUrl(settings))
-        store.log("${slot.label} reminder${if (test) " (test)" else ""}: ${r?.title ?: "nothing to say, stayed silent"}")
+        store.log("${slot.label} reminder: ${r?.title ?: "nothing to say, stayed silent"}")
         if (!hasSmsPermission()) Notifier.problem(ctx, "SMS permission is off, so bank SMS aren't being logged. Tap to fix.")
         return r
+    }
+
+    /** What each reminder would say right now, for the "Send test reminders" button. */
+    fun previewReminders(): List<Reminder> {
+        val snap = freshSnapshot("reminder preview")
+        val today = LocalDate.now(Schedule.zone(prefs.settings))
+        val list = Slot.values().map { slot ->
+            when {
+                snap == null -> ReminderComposer.offline(slot)
+                else -> ReminderComposer.compose(slot, snap, today)
+                    ?: Reminder(slot, "nothing to say", "Stays silent right now: everything is done.")
+            }
+        }
+        Notifier.preview(ctx, list, appUrl())
+        store.log("Test reminders: " + list.joinToString(" · ") { "${it.slot.label}: ${it.title}" })
+        return list
     }
 }

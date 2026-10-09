@@ -16,7 +16,6 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import com.saketh.liftfuel.core.Schedule
-import com.saketh.liftfuel.core.Slot
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
@@ -178,8 +177,8 @@ class MainActivity : Activity() {
         }
         toast("Reading the Sheet…")
         background {
-            Slot.values().forEach { engine.fireReminder(it, test = true) }
-            ui { toast("Sent 3 test reminders. Tap one to open the web app."); refresh() }
+            engine.previewReminders()
+            ui { toast("Sent a test notification with all three reminders. Tap it to open the web app."); refresh() }
         }
     }
 
