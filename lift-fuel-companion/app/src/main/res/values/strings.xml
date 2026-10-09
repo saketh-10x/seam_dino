@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">L&amp;F Companion</string>
+    <string name="title">Lift &amp; Fuel companion</string>
+    <string name="subtitle">Bank SMS become rows in your Sheet. Reminders open the web app.</string>
+    <string name="section_status">Status</string>
+    <string name="section_permissions">Permissions</string>
+    <string name="section_google">Google Sheet access</string>
+    <string name="section_actions">Check it works</string>
+    <string name="section_log">Recent activity</string>
+    <string name="grant">Allow SMS and notifications</string>
+    <string name="exact_alarms">Allow exact reminder times</string>
+    <string name="import_key">Import service-account key…</string>
+    <string name="sheet_id">Spreadsheet id</string>
+    <string name="save_sheet">Save spreadsheet id</string>
+    <string name="sync_now">Sync now</string>
+    <string name="test_reminders">Send test reminders</string>
+    <string name="open_web_app">Open Lift &amp; Fuel</string>
+    <string name="backfill">Import this month\'s bank SMS</string>
+</resources>
