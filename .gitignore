@@ -1,0 +1,18 @@
+# Build output
+build/
+.gradle/
+*.apk
+*.aab
+local.properties
+.kotlin/
+.idea/
+*.iml
+captures/
+__pycache__/
+
+# Secrets: never commit these
+keystore.properties
+*.jks
+*.keystore
+service-account*.json
+*-sa.json
